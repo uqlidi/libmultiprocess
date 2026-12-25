@@ -21,7 +21,9 @@ if ("Lib" IN_LIST ${CMAKE_FIND_PACKAGE_NAME}_FIND_COMPONENTS)
   # their capnproto packages. See compat_find.cmake for a more complete explanation.
   set(FOUND_LIBATOMIC TRUE)
   include(CMakeFindDependencyMacro)
-  find_dependency(CapnProto)
+  # Use QUIET to avoid reporting OpenSSL and zlib, which libmultiprocess does not
+  # use, as found. See the find_package(CapnProto) call in CMakeLists.txt.
+  find_dependency(CapnProto QUIET)
 endif()
 
 foreach(_comp ${${CMAKE_FIND_PACKAGE_NAME}_FIND_COMPONENTS})

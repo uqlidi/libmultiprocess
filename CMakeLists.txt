@@ -13,10 +13,23 @@ endif()
 include("cmake/compat_find.cmake")
 
 find_package(Threads REQUIRED)
-find_package(CapnProto 0.9 NO_MODULE)
+# Use QUIET because CapnProtoConfig.cmake looks for OpenSSL and zlib if Cap'n
+# Proto was built with them, and would report them as found even though they are
+# only needed by kj-tls, kj-http and kj-gzip, which libmultiprocess does not use.
+# See: https://github.com/bitcoin-core/libmultiprocess/issues/407
+find_package(CapnProto 0.9 QUIET NO_MODULE)
  if(NOT CapnProto_FOUND)
+   # QUIET also hides the reason a package was rejected, so show it here.
+   set(CAPNPROTO_NOT_FOUND_REASON "")
+   if(CapnProto_NOT_FOUND_MESSAGE)
+     string(APPEND CAPNPROTO_NOT_FOUND_REASON "Reason: ${CapnProto_NOT_FOUND_MESSAGE}\n")
+   elseif(CapnProto_CONSIDERED_CONFIGS)
+     string(APPEND CAPNPROTO_NOT_FOUND_REASON
+       "Rejected: ${CapnProto_CONSIDERED_CONFIGS} (version ${CapnProto_CONSIDERED_VERSIONS}, need 0.9 or compatible)\n")
+   endif()
    message(FATAL_ERROR
      "Cap'n Proto is required but was not found.\n"
+     "${CAPNPROTO_NOT_FOUND_REASON}"
      "To resolve, choose one of the following:\n"
      "  - Install Cap'n Proto (version 1.0+ recommended)\n"
      "  - For Bitcoin Core compilation build with -DENABLE_IPC=OFF to disable multiprocess support\n"
